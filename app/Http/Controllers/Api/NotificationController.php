@@ -19,8 +19,8 @@ class NotificationController extends Controller
         $data = array(
             'appkey' => '6a40a96b-22be-41df-8300-473478bc6768',
             'authkey' => 'AT6aWGP45VjepK80d4sdsXGAC9hf6QDAm1qAT3Ao5WZ5ADWaHC',
-            'to' => '6282145554374',
-            'message' => 'Example message',
+            'to' => '081237227044',
+            'message' => 'Hai',
             'sandbox' => 'false'
         );
         $response = Http::post("http://app.wapanels.com/api/create-message", $data);
