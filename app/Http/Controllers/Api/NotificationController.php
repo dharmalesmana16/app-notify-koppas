@@ -12,73 +12,74 @@ class NotificationController extends Controller
     public function notify()
     {
         $data = DB::table("tr_kredit")
-            ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
-            ->join('tm_customer', 'tr_kredit.kd_cust', '=', 'tm_customer.kd_cust')
-            ->selectRaw("tm_kredit.kd_krd as kd_krd,tm_kredit.t_real as t_real,tm_kredit.jt as jt,tr_kredit.kd_cust as kd_cust,tm_customer.nm_cust as nama_customer,tm_customer.hp as telp,tm_kredit.realisasi as realisasi,
-SUM(tr_kredit.ang_pokok) as ang_pokok")
-            ->groupByRaw('tm_kredit.kd_krd,tr_kredit.kd_cust,tm_customer.nm_cust,tm_customer.hp')->havingRaw('SUM(tr_kredit.ang_pokok) != tm_kredit.realisasi')->get();
-        $waktu       = date('j-m-Y');
-        $waktuFormat = explode("-", $waktu);
-// return $waktuFormat[0] - $waktuDBFormat[0];
-        for ($k = 0; $k < count($data); $k++) {
-            $phpdate       = strtotime($data[$k]->t_real);
-            $waktudb       = date('j', $phpdate);
-            $waktuDBFormat = explode("-", $waktudb);
-            $msg           = "";
-            $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0];
-            $telp          = str_replace(' ', '', $data[$k]->telp);
-            if ($waktuBerjalan == 2) {
-                $msg = "send";
+        ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
+        ->join('tm_customer', 'tr_kredit.kd_cust', '=', 'tm_customer.kd_cust')
+        ->selectRaw("tm_kredit.kd_krd as kd_krd,tm_kredit.t_real as t_real,tm_kredit.jt as jt,tr_kredit.kd_cust as kd_cust,tm_customer.nm_cust as nama_customer,tm_customer.hp as telp,tm_kredit.realisasi as realisasi,
+    SUM(tr_kredit.ang_pokok) as ang_pokok")
+        ->groupByRaw('tm_kredit.kd_krd,tr_kredit.kd_cust,tm_customer.nm_cust,tm_customer.hp')->havingRaw('SUM(tr_kredit.ang_pokok) != tm_kredit.realisasi')->get();
+    // $data = nasabah::all();
+    $waktu       = date('j-m-Y');
+    $waktuFormat = explode("-", $waktu);
+    // return $waktuFormat[0] - $waktuDBFormat[0];
+    $k =0;
+    $dataSend=[];
+    while($k < count($data)) {
+        $phpdate       = strtotime($data[$k]->t_real);
+        $waktudb       = date('j', $phpdate);
+        $waktuDBFormat = explode("-", $waktudb);
+        $msg           = "";
+        $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0];
+        $telp          = str_replace(' ', '', $data[$k]->telp);
+        if ($waktuBerjalan == 2) {
+            $msg = "send";
 
-                $dataSend[] = [
-                    "notify"    => $msg,
-                    "t_real"    => $data[$k]->t_real,
-                    "jt"        => $data[$k]->jt,
-                    "realisasi" => $data[$k]->realisasi,
-                    "ang_pokok" => $data[$k]->ang_pokok,
-                    "telp"      => $telp,
-                    "message"   => "Hallo " . str_replace(' ', '', $data[$k]->nama_customer) . "! Tagihan anda akan jatuh tempo " . $waktuBerjalan . " hari lagi. Yuk, bayar sekarang ke koperasi Kumbasari ",
-                    "delay"     => "0",
-                ];
-            }
+            $dataSend[] = [
+
+                "target"      => $telp,
+                "message"   => "Hallo " . str_replace(' ', '', $data[$k]->nama_customer) . "! Tagihan anda akan jatuh tempo " . "2" . " hari lagi. Yuk, bayar sekarang ke koperasi Kumbasari ",
+                "delay"     => "0",
+            ];
         }
-        return $dataSend;
-// return $data;
-//     $curl       = curl_init();
-//     $i          = 0;
-//     $dataUserJT = [];
+        $k++;
+    }
 
-//     while ($i < count($data)) {
-//         // $dataUserJT[$i]["nama"] = $data[$i]->nama;
-//         $dataUserJT[$i]["target"] = $data[$i]->telp;
-//         $dataUserJT[$i]["message"] = "Hallo pelanggan ".$data[$i]->nama;
-//         $dataUserJT[$i]["delay"] = "0";
-//         $i++;
-//     }
-// //    return json_encode($dataUserJT);
-//     // $formatData = implode(",", $dataUserJT);
-//     // echo $formatData;
-//     $curl = curl_init();
-//     curl_setopt_array($curl, array(
-//         CURLOPT_URL => 'https://api.fonnte.com/send',
-//         CURLOPT_RETURNTRANSFER => true,
-//         CURLOPT_ENCODING => '',
-//         CURLOPT_MAXREDIRS => 10,
-//         CURLOPT_TIMEOUT => 0,
-//         CURLOPT_FOLLOWLOCATION => true,
-//         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-//         CURLOPT_CUSTOMREQUEST => 'POST',
-//         CURLOPT_POSTFIELDS => array(
-//             'data'=>json_encode($dataUserJT)
-//         ),
-//         CURLOPT_HTTPHEADER => array(
-//             'Authorization: iqZZBNihN1jEFzz4z9p5' //change TOKEN to your actual token
-//         ),
-//     ));
+    // return $dataSend;
+    // return $data;
+    //     $curl       = curl_init();
+        // $i          = 0;
+    //     $dataUserJT = [];
 
-//     $response = curl_exec($curl);
+        // while ($i < count($data)) {
+        //     // $dataUserJT[$i]["nama"] = $data[$i]->nama;
+        //     $dataUserJT[$i]["target"] = $data[$i]->telp;
+        //     $dataUserJT[$i]["message"] = "Hallo pelanggan ".$data[$i]->nama;
+        //     $dataUserJT[$i]["delay"] = "0";
+        //     $i++;
+        // }
+    // //    return json_encode($dataUserJT);
+    //     // $formatData = implode(",", $dataUserJT);
+    //     // echo $formatData;
+        $curl = curl_init();
+        curl_setopt_array($curl, array(
+            CURLOPT_URL => 'https://api.fonnte.com/send',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS => array(
+                'data'=>json_encode($dataSend)
+            ),
+            CURLOPT_HTTPHEADER => array(
+                'Authorization: iqZZBNihN1jEFzz4z9p5' //change TOKEN to your actual token
+            ),
+        ));
 
-//     curl_close($curl);
+        $response = curl_exec($curl);
+
+        curl_close($curl);
 
     }
 }

@@ -1,6 +1,50 @@
 @extends('layout.index');
 @section('content')
 
+
+<!-- Breadcrumb -->
+<section class="mb-2">
+    <nav class="flex" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+          <li class="inline-flex items-center">
+            <a href="#" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
+              <svg class="w-3 h-3 me-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+              </svg>
+              Dashboard
+            </a>
+          </li>
+
+        </ol>
+      </nav>
+
+
+</section>
+<section class="w-full">
+
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-1 mb-4 w-full">
+        <div class="text-center  h-full w-full p-12 rounded-lg bg-gray-900 ">
+           <p class="mb-2 text-3xl text-white font-extrabold realisasi">
+
+           </p>
+           <p class="text-red-500 text-lg">Total Pinjaman Keluar</p>
+        </div>
+        <div class="text-center  h-full w-full p-12 rounded-lg bg-gray-900 ">
+            <p class="mb-2 text-3xl text-white font-extrabold ang_pokok">
+
+            </p>
+            <p class="text-green-400 text-lg">Total Angsuran Pokok (in)</p>
+         </div>
+         <div class="text-center  h-full w-full p-12 rounded-lg bg-gray-900 ">
+            <p class="mb-2 text-3xl text-white font-extrabold jml">
+
+            </p>
+            <p class="text-orange-400 text-lg">Total Debitur</p>
+         </div>
+
+     </div>
+</section>
 <table id="default-table">
     <thead class="text-xs text-gray-700 uppercase bg-gray-500 dark:text-gray-400">
                 <tr>
@@ -86,12 +130,28 @@
     </tbody>
 </table>
 
-
 <script>
 
 document.addEventListener("DOMContentLoaded", function() {
+    // let apiFetch = function(){
+    //     let url = '/api/data/realisasi'
+    //     fetch(url)
+    //     .then(response => response.json())
+    //     .then(datas =>
+    //     {
+    //         let dataRealisasi = 0;
+    //         console.log(datas[0])
+    //         for(k = 0; k<datas.length;k++){
+    //             dataRealisasi += datas[0].dataRealisasi
+    //         }
+    //         $('.realisasi').text(dataRealisasi);
 
-// console.log(reqData.data)
+    //     }
+    //     );
+
+    // }
+
+
 const customData = {
     "headings": [
         "#",
@@ -121,6 +181,8 @@ const customData = {
     const dataTable = new DataTable("#default-table", {
         data:customData,
         searchable: true,
+        sortable: true, // enable or disable sorting
+        numeric: true, // enable or disable numeric sorting
     })
     let addNewColumn = function() {
         let columnData = "/api/data"
@@ -128,6 +190,18 @@ const customData = {
     fetch(columnData)
     .then(response => response.json())
     .then(datas =>{
+        let dataRealisasi = 0;
+        let dataAngsuranPokok = 0;
+        let no =0;
+            for(k = 0; k<datas['data'].length;k++){
+                dataRealisasi += datas['data'][k].realisasi
+                dataAngsuranPokok += datas['data'][k].ang_pokok;
+                no+=1;
+            }
+            // console.log(datas['data'][0].realisasi)
+            $('.realisasi').text(dataRealisasi.toLocaleString("id-ID", {style:"currency", currency:"IDR",maximumFractionDigits:0}));
+            $('.ang_pokok').text(dataAngsuranPokok.toLocaleString("id-ID", {style:"currency", currency:"IDR",maximumFractionDigits:0}));
+            $('.jml').text(no);
 //         let newData = [
 //     {
 //         "No": "Cell 1",
@@ -142,20 +216,12 @@ const customData = {
 //         // "Heading 4": "Cell 8",
 //     }
 // ];
-
-
-    // datas.forEach(element => {
-
-    // });
-    console.log(datas["data"])
     dataTable.insert(datas["data"]);
-    // console.log(datas["data"][0].jt)
 }
 )
 }
 // let newRow = ["Cell 1", "Cell 2", "Cell 3"]
 addNewColumn()
-// dataTable.insert(newRow);
 
 })
 

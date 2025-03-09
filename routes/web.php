@@ -2,49 +2,46 @@
 
 use App\Http\Controllers\Api\NotificationController;
 use App\Models\nasabah;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 Route::get('/test/wa',function(){
-//     $data = DB::table("tr_kredit")
-//     ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
-//     ->join('tm_customer', 'tr_kredit.kd_cust', '=', 'tm_customer.kd_cust')
-//     ->selectRaw("tm_kredit.kd_krd as kd_krd,tm_kredit.t_real as t_real,tm_kredit.jt as jt,tr_kredit.kd_cust as kd_cust,tm_customer.nm_cust as nama_customer,tm_customer.hp as telp,tm_kredit.realisasi as realisasi,
-// SUM(tr_kredit.ang_pokok) as ang_pokok")
-//     ->groupByRaw('tm_kredit.kd_krd,tr_kredit.kd_cust,tm_customer.nm_cust,tm_customer.hp')->havingRaw('SUM(tr_kredit.ang_pokok) != tm_kredit.realisasi')->get();
-$data = nasabah::all();
+    $data = DB::table("tr_kredit")
+    ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
+    ->join('tm_customer', 'tr_kredit.kd_cust', '=', 'tm_customer.kd_cust')
+    ->selectRaw("tm_kredit.kd_krd as kd_krd,tm_kredit.t_real as t_real,tm_kredit.jt as jt,tr_kredit.kd_cust as kd_cust,tm_customer.nm_cust as nama_customer,tm_customer.hp as telp,tm_kredit.realisasi as realisasi,
+SUM(tr_kredit.ang_pokok) as ang_pokok")
+    ->groupByRaw('tm_kredit.kd_krd,tr_kredit.kd_cust,tm_customer.nm_cust,tm_customer.hp')->havingRaw('SUM(tr_kredit.ang_pokok) != tm_kredit.realisasi')->get();
+// $data = nasabah::all();
 $waktu       = date('j-m-Y');
 $waktuFormat = explode("-", $waktu);
 // return $waktuFormat[0] - $waktuDBFormat[0];
 $k =0;
 $dataSend=[];
 while($k < count($data)) {
-    // $phpdate       = strtotime($data[$k]->t_real);
-    // $waktudb       = date('j', $phpdate);
-    // $waktuDBFormat = explode("-", $waktudb);
-    // $msg           = "";
-    // $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0];
+    $phpdate       = strtotime($data[$k]->t_real);
+    $waktudb       = date('j', $phpdate);
+    $waktuDBFormat = explode("-", $waktudb);
+    $msg           = "";
+    $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0];
     $telp          = str_replace(' ', '', $data[$k]->telp);
-    // if ($waktuBerjalan == 2) {
+    if ($waktuBerjalan == 2) {
         $msg = "send";
 
         $dataSend[] = [
-            // "notify"    => $msg,
-            // "t_real"    => $data[$k]->t_real,
-            // "jt"        => $data[$k]->jt,
-            // "realisasi" => $data[$k]->realisasi,
-            // "ang_pokok" => $data[$k]->ang_pokok,
+
             "target"      => $telp,
-            "message"   => "Hallo " . str_replace(' ', '', $data[$k]->nama) . "! Tagihan anda akan jatuh tempo " . "2" . " hari lagi. Yuk, bayar sekarang ke koperasi Kumbasari ",
+            "message"   => "Hallo " . str_replace(' ', '', $data[$k]->nama_customer) . "! Tagihan anda akan jatuh tempo " . "2" . " hari lagi. Yuk, bayar sekarang ke koperasi Kumbasari ",
             "delay"     => "0",
         ];
-    // }
+    }
     $k++;
 }
 
-// return $dataSend;
+return $dataSend;
 // return $data;
 //     $curl       = curl_init();
-    $i          = 0;
+    // $i          = 0;
 //     $dataUserJT = [];
 
     // while ($i < count($data)) {
@@ -57,29 +54,39 @@ while($k < count($data)) {
 // //    return json_encode($dataUserJT);
 //     // $formatData = implode(",", $dataUserJT);
 //     // echo $formatData;
-    $curl = curl_init();
-    curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://api.fonnte.com/send',
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 0,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => array(
-            'data'=>json_encode($dataSend)
-        ),
-        CURLOPT_HTTPHEADER => array(
-            'Authorization: iqZZBNihN1jEFzz4z9p5' //change TOKEN to your actual token
-        ),
-    ));
+    // $curl = curl_init();
+    // curl_setopt_array($curl, array(
+    //     CURLOPT_URL => 'https://api.fonnte.com/send',
+    //     CURLOPT_RETURNTRANSFER => true,
+    //     CURLOPT_ENCODING => '',
+    //     CURLOPT_MAXREDIRS => 10,
+    //     CURLOPT_TIMEOUT => 0,
+    //     CURLOPT_FOLLOWLOCATION => true,
+    //     CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+    //     CURLOPT_CUSTOMREQUEST => 'POST',
+    //     CURLOPT_POSTFIELDS => array(
+    //         'data'=>json_encode($dataSend)
+    //     ),
+    //     CURLOPT_HTTPHEADER => array(
+    //         'Authorization: iqZZBNihN1jEFzz4z9p5' //change TOKEN to your actual token
+    //     ),
+    // ));
 
-    $response = curl_exec($curl);
+    // $response = curl_exec($curl);
 
-    curl_close($curl);
+    // curl_close($curl);
+});
+Route::get('/api/data/realisasi',function(){
+    $data = DB::table("tr_kredit")
+    ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
+    ->join('tm_customer', 'tr_kredit.kd_cust', '=', 'tm_customer.kd_cust')
+    ->selectRaw("tm_kredit.kd_krd as kd_krd,tm_kredit.t_real as t_real,tm_kredit.jt as jt,tr_kredit.kd_cust as kd_cust,tm_customer.nm_cust as nama_customer,tm_customer.hp as telp,tm_kredit.realisasi as realisasi,
+SUM(tr_kredit.ang_pokok) as ang_pokok")
+    ->groupByRaw('tm_kredit.kd_krd,tr_kredit.kd_cust,tm_customer.nm_cust,tm_customer.hp')->havingRaw('SUM(tr_kredit.ang_pokok) != tm_kredit.realisasi')->get();
+   return $data;
 });
 Route::get('/api/data', function () {
+    $value = Cache::remember('users', 60, function () {
     $waktu       = date('j-z-m-Y');
     $waktuFormat = explode("-", $waktu);
     $no =0;
@@ -111,7 +118,10 @@ SUM(tr_kredit.ang_pokok) as ang_pokok")
         $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0] . " Hari Lagi";
         $dayConvert = ($waktuYear[0]-$waktuFormat[1])-($waktuFormat[0]-$waktuDBFormat[0]);
         if($waktuBerjalan < 0){
-            $waktuBerjalan = $dayConvert . " Hari Lagi";
+            $dayConvert = $dayConvert . " Hari Lagi";
+        }else{
+            $dayConvert =   $waktuDBFormat[0] - $waktuFormat[0] . " Hari Lagi";
+
         }
             $msg = "send";
             $no+=1;
@@ -119,17 +129,19 @@ SUM(tr_kredit.ang_pokok) as ang_pokok")
                 "#"        => $no ,
                 "Nama Nasabah"=>$data[$k]->nama_customer,
                 "Total Pinjaman"=>$realisasi,
+                "realisasi"=>$data[$k]->realisasi,
                 "Total Angsuran Pokok"=>$ang_pokok,
+                "ang_pokok"=>$data[$k]->ang_pokok,
                 "Hp"=>$telp,
                 "t_real"    => $data[$k]->t_real,
-                "Hari JT"   => $waktuBerjalan ,
+                "Hari JT"   => $dayConvert ,
                 "JT"        => $data[$k]->jt,
-                // // "message"   => "Hallo " . str_replace(' ', '', $data[$k]->nama_customer) . "! Tagihan anda akan jatuh tempo " . $waktuBerjalan . " hari lagi. Yuk, bayar sekarang ke koperasi Kumbasari ",
-                // "delay"     => "0",
                 ];
     }
     $dataRes["data"] = $dataSend;
    return  $dataRes;
+});
+return $value;
 });
 // Route::get('/', function () {
 //     $bp         = new nasabah();
@@ -179,8 +191,6 @@ Route::get('/', function () {
 // Route for the getting the data feed
 
 Route::get('/notify', [NotificationController::class, 'notify']);
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+
 
 require __DIR__ . '/auth.php';
