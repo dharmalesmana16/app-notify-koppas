@@ -1,10 +1,136 @@
 <?php
 
 use App\Http\Controllers\Api\NotificationController;
-use App\Http\Controllers\ProfileController;
+use App\Models\nasabah;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+Route::get('/test/wa',function(){
+//     $data = DB::table("tr_kredit")
+//     ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
+//     ->join('tm_customer', 'tr_kredit.kd_cust', '=', 'tm_customer.kd_cust')
+//     ->selectRaw("tm_kredit.kd_krd as kd_krd,tm_kredit.t_real as t_real,tm_kredit.jt as jt,tr_kredit.kd_cust as kd_cust,tm_customer.nm_cust as nama_customer,tm_customer.hp as telp,tm_kredit.realisasi as realisasi,
+// SUM(tr_kredit.ang_pokok) as ang_pokok")
+//     ->groupByRaw('tm_kredit.kd_krd,tr_kredit.kd_cust,tm_customer.nm_cust,tm_customer.hp')->havingRaw('SUM(tr_kredit.ang_pokok) != tm_kredit.realisasi')->get();
+$data = nasabah::all();
+$waktu       = date('j-m-Y');
+$waktuFormat = explode("-", $waktu);
+// return $waktuFormat[0] - $waktuDBFormat[0];
+$k =0;
+$dataSend=[];
+while($k < count($data)) {
+    // $phpdate       = strtotime($data[$k]->t_real);
+    // $waktudb       = date('j', $phpdate);
+    // $waktuDBFormat = explode("-", $waktudb);
+    // $msg           = "";
+    // $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0];
+    $telp          = str_replace(' ', '', $data[$k]->telp);
+    // if ($waktuBerjalan == 2) {
+        $msg = "send";
 
+        $dataSend[] = [
+            // "notify"    => $msg,
+            // "t_real"    => $data[$k]->t_real,
+            // "jt"        => $data[$k]->jt,
+            // "realisasi" => $data[$k]->realisasi,
+            // "ang_pokok" => $data[$k]->ang_pokok,
+            "target"      => $telp,
+            "message"   => "Hallo " . str_replace(' ', '', $data[$k]->nama) . "! Tagihan anda akan jatuh tempo " . "2" . " hari lagi. Yuk, bayar sekarang ke koperasi Kumbasari ",
+            "delay"     => "0",
+        ];
+    // }
+    $k++;
+}
+
+// return $dataSend;
+// return $data;
+//     $curl       = curl_init();
+    $i          = 0;
+//     $dataUserJT = [];
+
+    // while ($i < count($data)) {
+    //     // $dataUserJT[$i]["nama"] = $data[$i]->nama;
+    //     $dataUserJT[$i]["target"] = $data[$i]->telp;
+    //     $dataUserJT[$i]["message"] = "Hallo pelanggan ".$data[$i]->nama;
+    //     $dataUserJT[$i]["delay"] = "0";
+    //     $i++;
+    // }
+// //    return json_encode($dataUserJT);
+//     // $formatData = implode(",", $dataUserJT);
+//     // echo $formatData;
+    $curl = curl_init();
+    curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://api.fonnte.com/send',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => array(
+            'data'=>json_encode($dataSend)
+        ),
+        CURLOPT_HTTPHEADER => array(
+            'Authorization: iqZZBNihN1jEFzz4z9p5' //change TOKEN to your actual token
+        ),
+    ));
+
+    $response = curl_exec($curl);
+
+    curl_close($curl);
+});
+Route::get('/api/data', function () {
+    $waktu       = date('j-z-m-Y');
+    $waktuFormat = explode("-", $waktu);
+    $no =0;
+    // Algo for next month
+    $dateDay = date('Y-m-d');
+    $dateFormat = explode("-", $dateDay);
+    $incMonth = $dateFormat[1] + 1;
+        if($incMonth > 12){
+        $incMonth = 1;
+        }
+        $dateFormat[1] = (string)$incMonth;
+        $nextMonth = implode("-",$dateFormat);
+        $dateNext = date('z-m-Y',strtotime($nextMonth));
+        $waktuYear = explode("-", $dateNext);
+        // end algo for next month
+    $data = DB::table("tr_kredit")
+        ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
+        ->join('tm_customer', 'tr_kredit.kd_cust', '=', 'tm_customer.kd_cust')
+        ->selectRaw("tm_kredit.kd_krd as kd_krd,tm_kredit.t_real as t_real,tm_kredit.jt as jt,tr_kredit.kd_cust as kd_cust,tm_customer.nm_cust as nama_customer,tm_customer.hp as telp,tm_kredit.realisasi as realisasi,
+SUM(tr_kredit.ang_pokok) as ang_pokok")
+        ->groupByRaw('tm_kredit.kd_krd,tr_kredit.kd_cust,tm_customer.nm_cust,tm_customer.hp')->havingRaw('SUM(tr_kredit.ang_pokok) != tm_kredit.realisasi')->get();
+    for ($k = 0; $k < count($data); $k++) {
+        $phpdate       = strtotime($data[$k]->t_real);
+        $waktudb       = date('j-z', $phpdate);
+        $waktuDBFormat = explode("-", $waktudb);
+        $telp          = str_replace(' ', '', $data[$k]->telp);
+        $realisasi = 'Rp ' . number_format($data[$k]->realisasi, 0, ",", ".");
+        $ang_pokok = 'Rp ' . number_format($data[$k]->ang_pokok, 0, ",", ".");
+        $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0] . " Hari Lagi";
+        $dayConvert = ($waktuYear[0]-$waktuFormat[1])-($waktuFormat[0]-$waktuDBFormat[0]);
+        if($waktuBerjalan < 0){
+            $waktuBerjalan = $dayConvert . " Hari Lagi";
+        }
+            $msg = "send";
+            $no+=1;
+            $dataSend[] = [
+                "#"        => $no ,
+                "Nama Nasabah"=>$data[$k]->nama_customer,
+                "Total Pinjaman"=>$realisasi,
+                "Total Angsuran Pokok"=>$ang_pokok,
+                "Hp"=>$telp,
+                "t_real"    => $data[$k]->t_real,
+                "Hari JT"   => $waktuBerjalan ,
+                "JT"        => $data[$k]->jt,
+                // // "message"   => "Hallo " . str_replace(' ', '', $data[$k]->nama_customer) . "! Tagihan anda akan jatuh tempo " . $waktuBerjalan . " hari lagi. Yuk, bayar sekarang ke koperasi Kumbasari ",
+                // "delay"     => "0",
+                ];
+    }
+    $dataRes["data"] = $dataSend;
+   return  $dataRes;
+});
 // Route::get('/', function () {
 //     $bp         = new nasabah();
 //     $data       = DB::table("tb_nasabah")->select("*")->get();
@@ -45,91 +171,16 @@ use Illuminate\Support\Facades\Route;
 
 //     curl_close($curl);
 // });
+
 Route::get('/', function () {
-    // $bp = new nasabah();
-    $data = DB::table("tr_kredit")
-        ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
-        ->join('tm_customer', 'tr_kredit.kd_cust', '=', 'tm_customer.kd_cust')
-        ->selectRaw("tm_kredit.kd_krd as kd_krd,tm_kredit.t_real as t_real,tm_kredit.jt as jt,tr_kredit.kd_cust as kd_cust,tm_customer.nm_cust as nama_customer,tm_customer.hp as telp,tm_kredit.realisasi as realisasi,
-    SUM(tr_kredit.ang_pokok) as ang_pokok")
-        ->groupByRaw('tm_kredit.kd_krd,tr_kredit.kd_cust,tm_customer.nm_cust,tm_customer.hp')->havingRaw('SUM(tr_kredit.ang_pokok) != tm_kredit.realisasi')->get();
-
-    $waktu       = date('j-m-Y');
-    $waktuFormat = explode("-", $waktu);
-
-    // return $waktuFormat[0] - $waktuDBFormat[0];
-    for ($k = 0; $k < count($data); $k++) {
-        $phpdate       = strtotime($data[$k]->t_real);
-        $waktudb       = date('j', $phpdate);
-        $waktuDBFormat = explode("-", $waktudb);
-        $msg ="";
-        $waktuBerjalan = $waktuFormat[0] - $waktuDBFormat[0];
-
-        // return $waktuBerjalan;
-        if ($waktuBerjalan == -2) {
-            $msg = "send";
-        }
-            $dataFormatPerangkat[] = [
-                "notify" => $msg,
-                "hari"=>$waktuBerjalan,
-                "t_real"             => $data[$k]->t_real,
-                "jt"             => $data[$k]->jt,
-                // "nama_perangkat" => $perangkat[$k]["nama_perangkat"],
-                // "waktu_berjalan" => $waktuBerjalan,
-                // "tanggal_mulai"  => date('d F Y', strtotime($perangkat[$k]["tanggal_mulai"])),
-                // "isStart"        => $perangkat[$k]["isStart"],
-            ];
-
-
-    }
-    return $dataFormatPerangkat;
-    // return $data;
-
-//     $curl       = curl_init();
-//     $i          = 0;
-//     $dataUserJT = [];
-
-//     while ($i < count($data)) {
-//         // $dataUserJT[$i]["nama"] = $data[$i]->nama;
-//         $dataUserJT[$i]["target"] = $data[$i]->telp;
-//         $dataUserJT[$i]["message"] = "Hallo pelanggan ".$data[$i]->nama;
-//         $dataUserJT[$i]["delay"] = "0";
-//         $i++;
-//     }
-// //    return json_encode($dataUserJT);
-//     // $formatData = implode(",", $dataUserJT);
-//     // echo $formatData;
-//     $curl = curl_init();
-//     curl_setopt_array($curl, array(
-//         CURLOPT_URL => 'https://api.fonnte.com/send',
-//         CURLOPT_RETURNTRANSFER => true,
-//         CURLOPT_ENCODING => '',
-//         CURLOPT_MAXREDIRS => 10,
-//         CURLOPT_TIMEOUT => 0,
-//         CURLOPT_FOLLOWLOCATION => true,
-//         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-//         CURLOPT_CUSTOMREQUEST => 'POST',
-//         CURLOPT_POSTFIELDS => array(
-//             'data'=>json_encode($dataUserJT)
-//         ),
-//         CURLOPT_HTTPHEADER => array(
-//             'Authorization: iqZZBNihN1jEFzz4z9p5' //change TOKEN to your actual token
-//         ),
-//     ));
-
-//     $response = curl_exec($curl);
-
-//     curl_close($curl);
+    return view('dashboard');
 });
+
+// Route for the getting the data feed
+
 Route::get('/notify', [NotificationController::class, 'notify']);
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
 require __DIR__ . '/auth.php';
