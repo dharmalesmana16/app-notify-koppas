@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\AuthController;
+use App\Http\Middleware\AuthLogin;
 use App\Models\nasabah;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -76,6 +78,8 @@ return $dataSend;
 
     // curl_close($curl);
 });
+Route::get('/login',[AuthController::class,'index']);
+Route::post('/login',[AuthController::class,'login']);
 Route::get('/api/data/realisasi',function(){
     $data = DB::table("tr_kredit")
     ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
@@ -186,11 +190,10 @@ return $value;
 
 Route::get('/', function () {
     return view('dashboard');
-});
+})->middleware(AuthLogin::class);
 
 // Route for the getting the data feed
 
 Route::get('/notify', [NotificationController::class, 'notify']);
 
 
-require __DIR__ . '/auth.php';

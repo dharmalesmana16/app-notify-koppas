@@ -11,7 +11,7 @@
 
 </head>
 <body>
-    <nav class="fixed top-0 z-50 w-full bg-white shadow-lg dark:bg-gray-800 ">
+    <nav class="fixed top-0 z-50 w-full  shadow-lg bg-gray-800 ">
         <div class="px-3 py-3 lg:px-5 lg:pl-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center justify-start rtl:justify-end">
@@ -23,7 +23,7 @@
                </button>
               <a href="/" class="flex ms-2 md:me-24 no-underline">
                 <img src="/images/Logo-Koperasi.png" class="h-8 me-3" alt="FlowBite Logo" />
-                <span class="self-center text-xl font-semibold sm:text-2xl whitespace-nowrap  dark:text-[#d14334] ">KOPERASI KUMBASARI</span>
+                <span class="self-center text-xl font-bold sm:text-2xl whitespace-nowrap  text-[#d14334] ">KOPERASI KUMBASARI</span>
               </a>
             </div>
             <div class="flex items-center">
@@ -34,28 +34,18 @@
                       <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="user photo">
                     </button>
                   </div>
-                  <div class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-sm shadow-sm dark:bg-gray-700 dark:divide-gray-600" id="dropdown-user">
+                  <div class="z-50 hidden p-4 my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-sm shadow-sm dark:bg-gray-700 dark:divide-gray-600" id="dropdown-user">
                     <div class="px-4 py-3" role="none">
                       <p class="text-sm text-gray-900 dark:text-white" role="none">
-                        Neil Sims
+                        {{ session()->get('name') }}
                       </p>
-                      <p class="text-sm font-medium text-gray-900 truncate dark:text-gray-300" role="none">
-                        neil.sims@flowbite.com
-                      </p>
+
                     </div>
                     <ul class="py-1" role="none">
                       <li>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white" role="menuitem">Dashboard</a>
+                        <a href="/" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white" role="menuitem">Dashboard</a>
                       </li>
-                      <li>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white" role="menuitem">Settings</a>
-                      </li>
-                      <li>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white" role="menuitem">Earnings</a>
-                      </li>
-                      <li>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white" role="menuitem">Sign out</a>
-                      </li>
+
                     </ul>
                   </div>
                 </div>
@@ -63,7 +53,7 @@
           </div>
         </div>
       </nav>
-      <aside id="logo-sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen pt-20 transition-transform -translate-x-full bg-[#d14334] border-r border-gray-200 sm:translate-x-0 " aria-label="Sidebar">
+      <aside id="logo-sidebar" class="fixed top-0 left-0 z-40 w-64 h-full pt-20 transition-transform -translate-x-full bg-[#d14334] border-r  sm:translate-x-0 " aria-label="Sidebar">
          <div class="h-full px-3 pb-4 overflow-y-auto bg-[#d14334] ">
             <ul class="space-y-2 font-medium">
                <li>

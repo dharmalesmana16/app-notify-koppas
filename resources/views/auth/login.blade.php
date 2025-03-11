@@ -1,47 +1,87 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Login</title>
+    @vite(['resources/js/app.js','resources/css/app.css'])
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+</head>
+<body>
+    <section class="bg-gray-900 h-screen">
+        <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
+            <img class="w-12 h-12 mr-2 mb-3" src="/images/Logo-Koperasi.png" alt="logo">
+            <a href="#" class="flex items-center mb-6 text-2xl font-bold text-white">
+                Koperasi Kumbasari
+            </a>
+            <div class="w-full bg-[#d14334] rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0  dark:border-gray-700">
+                <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+                    {{-- <div class="p-4 loginAlert"></div> --}}
+                    @if (session('status'))
+                    {{-- <div class="text-center"> --}}
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                        <div class="loginAlert border-red-200 bg-red-400 text-white font-bold p-4 rounded-lg text-center">
+                            {{ session('status') }}
+                        </div>
+                    {{-- </div> --}}
+@endif
+                    <h1 class="text-xl font-bold leading-tight tracking-tight md:text-2xl text-white">
+                       Login
+                    </h1>
+                    <form class="space-y-4 md:space-y-6 loginForm" method="post" action="/login">
+                        @csrf
+                        <div>
+                            <label for="username" class="block mb-2 text-sm font-medium text-white">Username</label>
+                            <input type="username" name="username" id="username"  class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"  >
+                        </div>
+                        <div>
+                            <label for="password" class="block mb-2 text-sm font-medium text-white">Password</label>
+                            <input type="password" name="password" id="password"  class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        </div>
+                        <div class="flex items-center justify-between">
+
+                            <a href="#" class="text-sm font-medium text-primary-600 hover:underline dark:text-primary-500">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="w-full text-white bg-red-900 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 hover:bg-red-700 focus:ring-red-700">Sign in</button>
+
+                    </form>
+                </div>
+            </div>
         </div>
+      </section>
+</body>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(function() {
+    // $('.loginAlert').hide();
+    $('.loginAlert').remove()
+    }, 5000);
+    // $('.loginForm').submit(function (e) {
+    //     e.preventDefault();
+    //     $.ajax({
+    //     type: "post",
+    //     url: "/login",
+    //     data: $(this).serialize(),
+    //     dataType: "json",
+    //     success: function (response) {
+    //            if (response.login == "1") {
+    //                 $(".loginAlert").hide().html(response.msg).fadeIn('slow');
+    //                 $('.loginAlert').attr('class', 'alert alert-success loginAlert text-center');
+    //                 setTimeout(function () {
+    //                     window.location.replace('/');
+    //                 }, 2000);
+    //             } else if (response.login == "0") {
+    //                 $(".loginAlert").hide().html(response.msg).fadeIn('slow');
+    //                 $('.loginAlert').attr('class', 'alert alert-danger loginAlert text-center');
+    //                 setTimeout(function () {
+    //                     $('.loginAlert').fadeOut();
+    //                 }, 4000);
+    //             }
+    //         }
+    // });
+    // });
+})
+</script>
+</html>
