@@ -12,9 +12,12 @@
     <section class="bg-gray-900 h-screen">
         <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
             <img class="w-12 h-12 mr-2 mb-3" src="/images/Logo-Koperasi.png" alt="logo">
-            <a href="#" class="flex items-center mb-6 text-2xl font-bold text-white">
-                Koperasi Kumbasari
-            </a>
+            <p class="flex items-center text-xl font-bold text-white">
+                Web Aplikasi Notifikasi Nasabah
+            </p>
+            <p class="flex items-center mb-6 text-2xl font-bold text-white">
+                Koperasi Konsumen Kumbasari Badung
+            </p>
             <div class="w-full bg-[#d14334] rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0  dark:border-gray-700">
                 <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
                     {{-- <div class="p-4 loginAlert"></div> --}}
@@ -25,7 +28,7 @@
                             {{ session('status') }}
                         </div>
                     {{-- </div> --}}
-@endif
+                    @endif
                     <h1 class="text-xl font-bold leading-tight tracking-tight md:text-2xl text-white">
                        Login
                     </h1>
@@ -33,11 +36,11 @@
                         @csrf
                         <div>
                             <label for="username" class="block mb-2 text-sm font-medium text-white">Username</label>
-                            <input type="username" name="username" id="username"  class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"  >
+                            <input type="username" name="username" id="username"  class="bg-gray-200 border border-gray-300 text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5  dark:placeholder-gray-400  dark:focus:ring-blue-500 dark:focus:border-blue-500"  >
                         </div>
                         <div>
                             <label for="password" class="block mb-2 text-sm font-medium text-white">Password</label>
-                            <input type="password" name="password" id="password"  class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                            <input type="password" name="password" id="password"  class="bg-gray-200 border border-gray-300 text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5  dark:placeholder-gray-400  dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         </div>
                         <div class="flex items-center justify-between">
 

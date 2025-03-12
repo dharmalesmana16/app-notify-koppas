@@ -44,7 +44,26 @@
          </div>
 
      </div>
-     <table id="default-table" class="w-screen">
+        <div class="w-full p-2  text-center  rounded-xl bg-gray-100 ">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-1 mb-4 w-full">
+                <div class="text-center rounded-lg mb-3 md:mb-0 ">
+                    <p class="text-gray-800 font-light text-sm mb-3">Kirim Notifikasi untuk nasabah jatuh tempo 1 hari lagi</p>
+                    <a href='' id="1" class='p-2 px-6 sendByDay  justify-center text-sm text-center bg-green-500 font-semibold rounded-lg hover:bg-green-300 text-white'>Send</a>
+                </div>
+                <div class="text-center rounded-lg mb-3 md:mb-0 ">
+                    <p class="text-gray-800 font-light text-sm mb-3">Kirim Notifikasi untuk nasabah jatuh tempo 2 hari lagi</p>
+                    <a href='' id="2"  class='p-2 px-6  sendByTwoDays justify-center text-sm text-center bg-green-500 font-semibold rounded-lg hover:bg-green-300 text-white'>Send</a>
+                </div>
+                 <div class="text-center rounded-lg ">
+                    <p class="text-gray-800 font-light text-sm mb-3">Kirim Notifikasi untuk nasabah jatuh tempo 3 hari lagi</p>
+                    <a href='' id="3"  class='p-2 px-6 sendByThreeDays  justify-center text-sm text-center bg-green-500 font-semibold rounded-lg hover:bg-green-300 text-white'>Send</a>
+                </div>
+
+             </div>
+        </div>
+
+
+         <table id="default-table" class="w-screen">
         <thead class="text-xs text-gray-700 uppercase bg-gray-500 dark:text-gray-400">
                     <tr>
                 <th>
@@ -92,6 +111,8 @@
                 <td></td>
                 <td></td>
                 <td></td>
+                <td></td>
+                {{-- <td></td> --}}
 
             </tr>
 
@@ -103,23 +124,147 @@
 <script>
 
 document.addEventListener("DOMContentLoaded", function() {
-    // let apiFetch = function(){
-    //     let url = '/api/data/realisasi'
-    //     fetch(url)
-    //     .then(response => response.json())
-    //     .then(datas =>
-    //     {
-    //         let dataRealisasi = 0;
-    //         console.log(datas[0])
-    //         for(k = 0; k<datas.length;k++){
-    //             dataRealisasi += datas[0].dataRealisasi
-    //         }
-    //         $('.realisasi').text(dataRealisasi);
+$('.sendByDay').click(function (e) {
+    e.preventDefault();
+    let id = $('.sendByDay').attr('id')
 
-    //     }
-    //     );
+          Swal.fire({
+            title: 'Kirim Notifikasi ? ',
+            text: "Mengirim kepada nasabah yang jatuh tempo 1 Hari Lagi",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#3085d6',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Kirim',
+        //   closeOnConfirm: false,
+        //   closeOnCancel: false
+          }).then((result) => {
+          if (result.isConfirmed) {
+              $.ajax({
+                  type: 'GET',
+                  url: '/notifybyday',
+                //   headers: {'x-csrf-token': $('meta[name="csrf-token"]').attr('content')},
+                  data: {day:id},
+                  beforeSend: function() {
+                    Swal.fire({
+                title: 'Mohon Menunggu',
+                html: 'Sedang Mengirim Notifikasi Kepada Nasabah yang bersangkutan',
+                allowOutsideClick: false,
+                showCancelButton: false,
+                showConfirmButton: false,
 
-    // }
+                onBeforeOpen: () => {
+                    Swal.showLoading()
+                        },
+                    });
+                },
+                  success: function(response) {
+                  Swal.fire({
+                  icon: 'success',
+                  title: 'Notification Sent',
+                  showConfirmButton: false
+                    });
+                    console.log(response)
+                  }
+              });
+          }
+          })
+      })
+$('.sendByTwoDays').click(function (e) {
+    e.preventDefault();
+    let id = $('.sendByTwoDays').attr('id')
+
+        //   var id =  $(this).data('id');
+          Swal.fire({
+          title: 'Kirim Notifikasi ?',
+          text: "Mengirim kepada nasabah yang jatuh tempo 2 Hari Lagi",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#3085d6',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Kirim',
+        //   closeOnConfirm: false,
+        //   closeOnCancel: false
+          }).then((result) => {
+          if (result.isConfirmed) {
+              $.ajax({
+                  type: 'GET',
+                  url: '/notifybyday',
+                //   headers: {'x-csrf-token': $('meta[name="csrf-token"]').attr('content')},
+                  data: {day:id},
+                  dataType:'json',
+                  beforeSend: function() {
+                    Swal.fire({
+                title: 'Mohon Menunggu',
+                html: 'Sedang Mengirim Notifikasi Kepada Nasabah yang bersangkutan',
+                allowOutsideClick: false,
+                showCancelButton: false,
+                showConfirmButton: false,
+
+                onBeforeOpen: () => {
+                    Swal.showLoading()
+                        },
+                    });
+                },
+                  success: function(response) {
+                  Swal.fire({
+                  icon: 'success',
+                  title: 'Notification Sent',
+                  showConfirmButton: false
+                    });
+                    console.log(response)
+                  }
+              });
+          }
+          })
+      })
+$('.sendByThreeDays').click(function (e) {
+    e.preventDefault();
+           let id = $('.sendByThreeDays').attr('id')
+        //   var id =  $(this).data('id');
+          Swal.fire({
+          title: 'Kirim Notifikasi ? ',
+          text: "Mengirim kepada nasabah yang jatuh tempo 3 Hari Lagi",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#3085d6',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Kirim',
+        //   closeOnConfirm: false,
+        //   closeOnCancel: false
+          }).then((result) => {
+          if (result.isConfirmed) {
+              $.ajax({
+                  type: 'GET',
+                  url: '/notifybyday',
+                //   headers: {'x-csrf-token': $('meta[name="csrf-token"]').attr('content')},
+                  data: {day:id},
+                  beforeSend: function() {
+                    Swal.fire({
+                title: 'Mohon Menunggu',
+                html: 'Sedang Mengirim Notifikasi Kepada Nasabah yang bersangkutan',
+                allowOutsideClick: false,
+                showCancelButton: false,
+                showConfirmButton: false,
+
+                onBeforeOpen: () => {
+                    Swal.showLoading()
+                        },
+                    });
+                },
+                  success: function(response) {
+                  Swal.fire({
+                  icon: 'success',
+                  title: 'Notification Sent',
+                  showConfirmButton: false
+                    });
+                    console.log(response)
+                  }
+              });
+          }
+          })
+      })
+
 
 
 const customData = {
@@ -132,6 +277,8 @@ const customData = {
         "t_real",
         "Hari JT",
         "JT",
+        "action",
+        // "JTs",
 
     ],
 //     "data": [
@@ -166,13 +313,14 @@ const customData = {
             for(k = 0; k<datas['data'].length;k++){
                 dataRealisasi += datas['data'][k].realisasi
                 dataAngsuranPokok += datas['data'][k].ang_pokok;
+                datas["data"][k].action += `<a href='/notify/${datas['data'][k].kd_cust}' onclick='event.preventDefault();  const xhttp = new XMLHttpRequest();xhttp.open("GET", "/notify/${datas['data'][k].kd_cust}", true); xhttp.send();alert("Notification Sent !")' class='p-2 block text-center bg-green-500 font-semibold rounded-lg hover:bg-green-300 text-white' on>Send</a>`
                 no+=1;
+
+
             }
-            // console.log(datas['data'][0].realisasi)
             $('.realisasi').text(dataRealisasi.toLocaleString("id-ID", {style:"currency", currency:"IDR",maximumFractionDigits:0}));
             $('.ang_pokok').text(dataAngsuranPokok.toLocaleString("id-ID", {style:"currency", currency:"IDR",maximumFractionDigits:0}));
             $('.jml').text(no);
-//         let newData = [
 //     {
 //         "No": "Cell 1",
 //         "Nama": "Cell 2",
@@ -186,14 +334,19 @@ const customData = {
 //         // "Heading 4": "Cell 8",
 //     }
 // ];
-    dataTable.insert(datas["data"]);
+dataTable.insert(datas["data"]);
 }
 )
 }
-// let newRow = ["Cell 1", "Cell 2", "Cell 3"]
+
+
+
 addNewColumn()
+// $('#sendManual').click(function (e) {
+//     e.preventDefault();
+//     console.log("success")
+// });
 
 })
-
 </script>
 @endsection

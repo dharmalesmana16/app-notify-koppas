@@ -26,6 +26,7 @@
     "dependencies": {
         "datatables": "^1.10.18",
         "jquery": "^3.7.1",
-        "simple-datatables": "^10.0.0"
+        "simple-datatables": "^10.0.0",
+        "sweetalert2": "^11.17.2"
     }
 }

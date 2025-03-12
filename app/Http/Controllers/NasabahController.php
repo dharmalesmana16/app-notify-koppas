@@ -12,7 +12,7 @@ class NasabahController extends Controller
      */
     public function index()
     {
-        //
+        return view('nasabah.index');
     }
 
     /**
@@ -42,8 +42,14 @@ class NasabahController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(nasabah $nasabah)
+    public function edit($kd_cust = false)
     {
+        $req = new nasabah();
+        $res = $req::find($kd_cust)->first();
+        $data = [
+            "data"=>$res
+        ];
+        return view('nasabah.edit',$data);
         //
     }
 

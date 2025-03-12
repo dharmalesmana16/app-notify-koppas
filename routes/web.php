@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\NasabahController;
 use App\Http\Middleware\AuthLogin;
 use App\Models\nasabah;
 use Illuminate\Support\Facades\Cache;
@@ -120,8 +121,9 @@ SUM(tr_kredit.ang_pokok) as ang_pokok")
         $telp          = str_replace(' ', '', $data[$k]->telp);
         $realisasi = 'Rp ' . number_format($data[$k]->realisasi, 0, ",", ".");
         $ang_pokok = 'Rp ' . number_format($data[$k]->ang_pokok, 0, ",", ".");
-        $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0] . " Hari Lagi";
+        $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0];
         $dayConvert = ($waktuYear[0]-$waktuFormat[1])-($waktuFormat[0]-$waktuDBFormat[0]);
+        $kd_cust = str_replace(' ', '', $data[$k]->kd_cust);
         if($waktuBerjalan < 0){
             $dayConvert = $dayConvert . " Hari Lagi";
         }else{
@@ -132,6 +134,7 @@ SUM(tr_kredit.ang_pokok) as ang_pokok")
             $no+=1;
             $dataSend[] = [
                 "#"        => $no ,
+                "kd_cust"=>$kd_cust,
                 "Nama Nasabah"=>$data[$k]->nama_customer,
                 "Total Pinjaman"=>$realisasi,
                 "realisasi"=>$data[$k]->realisasi,
@@ -141,6 +144,7 @@ SUM(tr_kredit.ang_pokok) as ang_pokok")
                 "t_real"    => $data[$k]->t_real,
                 "Hari JT"   => $dayConvert ,
                 "JT"        => $data[$k]->jt,
+                "action"    => ""
                 ];
     }
     $dataRes["data"] = $dataSend;
@@ -193,8 +197,9 @@ Route::get('/', function () {
     return view('dashboard');
 })->middleware('auth');
 
-// Route for the getting the data feed
-
 Route::get('/notify', [NotificationController::class, 'notify']);
-
+Route::get('/notify/{slug}', [NotificationController::class, 'NotifyByKode']);
+Route::get('/notifybyday', [NotificationController::class, 'NotifyByDay']);
+Route::get('/nasabah', [NasabahController::class, 'index']);
+Route::apiResource('/api/nasabah',\App\Http\Controllers\Api\Nasabah::class);
 

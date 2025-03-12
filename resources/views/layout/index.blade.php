@@ -7,6 +7,7 @@
     <title>Notifikasi Koperasi Kumbasari</title>
     <link href="https://cdn.jsdelivr.net/npm/simple-datatables@latest/dist/style.css" rel="stylesheet" type="text/css">
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@9.0.3"></script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/js/app.js','resources/css/app.css'])
 
 </head>
@@ -23,7 +24,7 @@
                </button>
               <a href="/" class="flex ms-2 md:me-24 no-underline">
                 <img src="/images/Logo-Koperasi.png" class="h-8 me-3" alt="FlowBite Logo" />
-                <span class="self-center text-xl font-bold sm:text-2xl whitespace-nowrap  text-[#d14334] ">KOPERASI KUMBASARI</span>
+                <span class="self-center text-xl font-bold sm:text-2xl whitespace-nowrap  text-[#d14334] ">KOPERASI KONSUMEN KUMBASARI BADUNG</span>
               </a>
             </div>
             <div class="flex items-center">
@@ -66,7 +67,7 @@
          <div class="h-full px-3 pb-4 overflow-y-auto bg-[#d14334] ">
             <ul class="space-y-2 font-medium">
                <li>
-                  <a href="#" class="flex items-center p-2  text-white rounded-lg no-underline hover:bg-red-900 group">
+                  <a href="/" class="flex items-center p-2  text-white rounded-lg no-underline hover:bg-red-900 group">
                      <svg class="w-5 h-5 text-white transition duration-75  " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 22 21">
                         <path d="M16.975 11H10V4.025a1 1 0 0 0-1.066-.998 8.5 8.5 0 1 0 9.039 9.039.999.999 0 0 0-1-1.066h.002Z"/>
                         <path d="M12.5 0c-.157 0-.311.01-.565.027A1 1 0 0 0 11 1.02V10h8.975a1 1 0 0 0 1-.935c.013-.188.028-.374.028-.565A8.51 8.51 0 0 0 12.5 0Z"/>
@@ -74,10 +75,19 @@
                      <span class="ms-3">Dashboard</span>
                   </a>
                </li>
+               <li>
+                  <a href="/nasabah" class="flex items-center p-2  text-white rounded-lg no-underline hover:bg-red-900 group">
+                     <svg class="w-5 h-5 text-white transition duration-75  " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 22 21">
+                        <path d="M16.975 11H10V4.025a1 1 0 0 0-1.066-.998 8.5 8.5 0 1 0 9.039 9.039.999.999 0 0 0-1-1.066h.002Z"/>
+                        <path d="M12.5 0c-.157 0-.311.01-.565.027A1 1 0 0 0 11 1.02V10h8.975a1 1 0 0 0 1-.935c.013-.188.028-.374.028-.565A8.51 8.51 0 0 0 12.5 0Z"/>
+                     </svg>
+                     <span class="ms-3">Nasabah</span>
+                  </a>
+               </li>
             </ul>
          </div>
       </aside>
-      <div class=" sm:ml-64">
+      <div class="p-4 sm:ml-64">
         <div class="p-4  rounded-lg dark:border-gray-700 mt-10">
         @yield('content')
         </div>
