@@ -40,7 +40,7 @@ while($k < count($data)) {
     $k++;
 }
 
-return $dataSend;
+// return $dataSend;
 // return $data;
 //     $curl       = curl_init();
     // $i          = 0;
@@ -56,30 +56,31 @@ return $dataSend;
 // //    return json_encode($dataUserJT);
 //     // $formatData = implode(",", $dataUserJT);
 //     // echo $formatData;
-    // $curl = curl_init();
-    // curl_setopt_array($curl, array(
-    //     CURLOPT_URL => 'https://api.fonnte.com/send',
-    //     CURLOPT_RETURNTRANSFER => true,
-    //     CURLOPT_ENCODING => '',
-    //     CURLOPT_MAXREDIRS => 10,
-    //     CURLOPT_TIMEOUT => 0,
-    //     CURLOPT_FOLLOWLOCATION => true,
-    //     CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-    //     CURLOPT_CUSTOMREQUEST => 'POST',
-    //     CURLOPT_POSTFIELDS => array(
-    //         'data'=>json_encode($dataSend)
-    //     ),
-    //     CURLOPT_HTTPHEADER => array(
-    //         'Authorization: iqZZBNihN1jEFzz4z9p5' //change TOKEN to your actual token
-    //     ),
-    // ));
+    $curl = curl_init();
+    curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://api.fonnte.com/send',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => array(
+            'data'=>json_encode($dataSend)
+        ),
+        CURLOPT_HTTPHEADER => array(
+            'Authorization: VedPonTyuNZK1RJ72PqY' //change TOKEN to your actual token
+        ),
+    ));
 
-    // $response = curl_exec($curl);
+    $response = curl_exec($curl);
 
-    // curl_close($curl);
+    curl_close($curl);
 });
-Route::get('/login',[AuthController::class,'index']);
-Route::post('/login',[AuthController::class,'login']);
+Route::get('/login',[AuthController::class,'index'])->middleware('redirect');
+Route::post('/login',[AuthController::class,'login'])->middleware('redirect');
+Route::post('/logout',[AuthController::class,'logout'])->middleware('auth');
 Route::get('/api/data/realisasi',function(){
     $data = DB::table("tr_kredit")
     ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
@@ -190,7 +191,7 @@ return $value;
 
 Route::get('/', function () {
     return view('dashboard');
-})->middleware(AuthLogin::class);
+})->middleware('auth');
 
 // Route for the getting the data feed
 

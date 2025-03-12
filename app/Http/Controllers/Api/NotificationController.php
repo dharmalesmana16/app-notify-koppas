@@ -29,21 +29,23 @@ class NotificationController extends Controller
         $waktuDBFormat = explode("-", $waktudb);
         $msg           = "";
         $waktuBerjalan = $waktuDBFormat[0] - $waktuFormat[0];
-        $telp          = str_replace(' ', '', $data[$k]->telp);
-        if ($waktuBerjalan == 2) {
+        $telp         = str_replace(' ', '', $data[$k]->telp);
+        // $telp          = str_replace('/', '', $data[$k]->telp);
+        // if($telp[0] )
+        if ($waktuBerjalan == 2 && $telp != "") {
             $msg = "send";
 
             $dataSend[] = [
 
                 "target"      => $telp,
                 "message"   => "Hallo " . str_replace(' ', '', $data[$k]->nama_customer) . "! Tagihan anda akan jatuh tempo " . "2" . " hari lagi. Yuk, bayar sekarang ke koperasi Kumbasari ",
-                "delay"     => "0",
+                "delay"     => "1",
             ];
         }
         $k++;
     }
 
-    // return $dataSend;
+
     // return $data;
     //     $curl       = curl_init();
         // $i          = 0;
@@ -59,27 +61,28 @@ class NotificationController extends Controller
     // //    return json_encode($dataUserJT);
     //     // $formatData = implode(",", $dataUserJT);
     //     // echo $formatData;
-        $curl = curl_init();
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://api.fonnte.com/send',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => array(
-                'data'=>json_encode($dataSend)
-            ),
-            CURLOPT_HTTPHEADER => array(
-                'Authorization: iqZZBNihN1jEFzz4z9p5' //change TOKEN to your actual token
-            ),
-        ));
+        // $curl = curl_init();
+        // curl_setopt_array($curl, array(
+        //     CURLOPT_URL => 'https://api.fonnte.com/send',
+        //     CURLOPT_RETURNTRANSFER => true,
+        //     CURLOPT_ENCODING => '',
+        //     CURLOPT_MAXREDIRS => 10,
+        //     CURLOPT_TIMEOUT => 0,
+        //     CURLOPT_FOLLOWLOCATION => true,
+        //     CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        //     CURLOPT_CUSTOMREQUEST => 'POST',
+        //     CURLOPT_POSTFIELDS => array(
+        //         'data'=>json_encode($dataSend)
+        //     ),
+        //     CURLOPT_HTTPHEADER => array(
+        //         // 'Authorization: iqZZBNihN1jEFzz4z9p5' //change TOKEN to your actual token
+        //         'Authorization: VedPonTyuNZK1RJ72PqY' //change TOKEN to your actual token
+        //     ),
+        // ));
 
-        $response = curl_exec($curl);
+        // $response = curl_exec($curl);
 
-        curl_close($curl);
+        // curl_close($curl);
 
     }
 }

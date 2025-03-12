@@ -38,10 +38,20 @@ class AuthController extends Controller
             //  ]);
          }
         }else{
-         return response()->json([
-             "msg"=>"Username atau Password Salah",
-             "isLogin" => "0"
-         ]);
+            $request->session()->put([
+                "isLogin"=>0,
+                "name" => $username
+            ]);
+            return redirect('/login')->with('status', 'Username atau Password Salah!');
+
         }
+    }
+    public function logout(Request $request)
+    {
+
+        // $request->session()->invalidate();
+        $request->session()->flush();
+        // $request->session()->invalidate();
+        return redirect(url('/login'));
     }
 }
