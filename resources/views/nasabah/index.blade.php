@@ -112,7 +112,7 @@
         let dataAngsuranPokok = 0;
         let no =0;
             for(k = 0; k<datas['data'].length;k++){
-                datas["data"][k].action += `<a href='/notify/update/${datas['data'][k].kode}' class='p-2 block text-center bg-green-500 font-semibold rounded-lg hover:bg-blue-300 text-white' on>Edit</a>`
+                datas["data"][k].action += `<a href='/notify/update/${datas['data'][k].kode}' onclick='event.preventDefault();alert("fitur belum tersedia")' class='disabled p-2 block text-center bg-green-500 font-semibold rounded-lg hover:bg-blue-300 text-white' on>Edit</a>`
                 no+=1;
             }
 

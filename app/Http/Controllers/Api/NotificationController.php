@@ -127,7 +127,7 @@ class NotificationController extends Controller
         ->join('tm_kredit', 'tr_kredit.kd_krd', '=', 'tm_kredit.kd_krd')
         ->join('tm_customer', 'tr_kredit.kd_cust', '=', 'tm_customer.kd_cust')
         ->selectRaw("tm_kredit.kd_krd as kd_krd,tm_kredit.t_real as t_real,tm_kredit.jt as jt,tr_kredit.kd_cust as kd_cust,tm_customer.nm_cust as nama_customer,tm_customer.hp as telp,tm_kredit.realisasi as realisasi,
-    SUM(tr_kredit.ang_pokok) as ang_pokok")->whereRaw("tr_kredit.kd_cust = $kd")
+    SUM(tr_kredit.ang_pokok) as ang_pokok")->whereRaw("tr_kredit.kd_cust = '$kd'")
         ->groupByRaw('tm_kredit.kd_krd,tr_kredit.kd_cust,tm_customer.nm_cust,tm_customer.hp')->havingRaw('SUM(tr_kredit.ang_pokok) != tm_kredit.realisasi')->get();
         $waktu       = date('j-z-m-Y');
         $waktuFormat = explode("-", $waktu);
