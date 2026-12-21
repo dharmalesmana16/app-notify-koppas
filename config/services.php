@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+        'delay_seconds' => (int) env('FONNTE_DELAY_SECONDS', 5),
+        'webhook_secret' => env('FONNTE_WEBHOOK_SECRET'),
+    ],
+
 ];
