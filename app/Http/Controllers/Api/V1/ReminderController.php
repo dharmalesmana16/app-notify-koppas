@@ -28,7 +28,13 @@ class ReminderController extends Controller
             'recipients.*.kd_cust' => 'required|string',
         ]);
 
-        $selectedRecipients = $validated['recipients'];
+        $selectedRecipients = collect($validated['recipients'])
+            ->map(fn($item) => [
+                'kd_krd' => trim($item['kd_krd']),
+                'kd_cust' => trim($item['kd_cust']),
+            ])
+            ->values()
+            ->all();
 
         // 2. Periksa duplikasi pasangan kd_krd + kd_cust
         $uniquePairs = collect($selectedRecipients)
@@ -153,6 +159,8 @@ class ReminderController extends Controller
             $recipients->push([
                 'kd_krd' => $customer->kd_krd,
                 'kd_cust' => $customer->kd_cust,
+                'nm_cust' => $customer->nm_cust,
+                'jt' => $tanggalJatuhTempo,
                 'no_hp' => $nomor,
                 'message' => $message,
             ]);
@@ -194,13 +202,26 @@ class ReminderController extends Controller
         });
 
         // 9. Siapkan URL WhatsApp
+        // 9. Siapkan URL WhatsApp
         $campaign->load('recipients');
 
-        $result = $campaign->recipients->map(function ($item) {
+        // Buat collection berdasarkan pasangan kode kredit dan customer
+        $recipientDataByPair = $recipients->keyBy(
+            fn($item) => $item['kd_krd'] . '|' . $item['kd_cust']
+        );
+
+        $result = $campaign->recipients->map(function ($item) use ($recipientDataByPair) {
+
+            $key = trim($item->kd_krd) . '|' . trim($item->kd_cust);
+
+            $recipientData = $recipientDataByPair->get($key);
+
             return [
                 'id' => $item->id,
-                'kd_krd' => $item->kd_krd,
-                'kd_cust' => $item->kd_cust,
+                'kd_krd' => trim($item->kd_krd),
+                'kd_cust' => trim($item->kd_cust),
+                'nm_cust' => $recipientData['nm_cust'],
+                'jt' => $recipientData['jt'],
                 'no_hp' => $item->no_hp,
                 'message' => $item->message,
                 'wa_url' => 'https://wa.me/'
@@ -574,11 +595,92 @@ class ReminderController extends Controller
      */
     public function status($id)
     {
+        // 1. Ambil campaign dan seluruh recipient
         $campaign = ReminderCampaign::with('recipients')
             ->findOrFail($id);
 
-        $counts = $campaign->recipients->countBy('status');
+        $recipients = $campaign->recipients;
 
+        // 2. Hitung status setiap recipient
+        $counts = $recipients->countBy('status');
+
+        // 3. Siapkan pasangan kd_krd dan kd_cust
+        $pairs = $recipients->map(fn($item) => [
+            'kd_krd' => trim($item->kd_krd),
+            'kd_cust' => trim($item->kd_cust),
+        ]);
+
+        // 4. Ambil data customer dan jatuh tempo
+        $customerData = collect();
+
+        if ($pairs->isNotEmpty()) {
+
+            // Subquery untuk menghindari duplikasi transaksi
+            $angsuran = DB::table('tr_kredit')
+                ->select('kd_krd', 'kd_cust')
+                ->groupBy('kd_krd', 'kd_cust');
+
+            $customerData = DB::table('tm_kredit as k')
+                ->joinSub($angsuran, 'tr', function ($join) {
+                    $join->on('k.kd_krd', '=', 'tr.kd_krd');
+                })
+                ->join('tm_customer as c', 'tr.kd_cust', '=', 'c.kd_cust')
+                ->where(function ($where) use ($pairs) {
+                    foreach ($pairs as $pair) {
+                        $where->orWhere(function ($query) use ($pair) {
+                            $query->where('k.kd_krd', $pair['kd_krd'])
+                                ->where('tr.kd_cust', $pair['kd_cust']);
+                        });
+                    }
+                })
+                ->select(
+                    'k.kd_krd',
+                    'tr.kd_cust',
+                    'k.jt',
+                    'c.nm_cust'
+                )
+                ->get()
+                ->map(function ($item) {
+                    $item->kd_krd = trim($item->kd_krd);
+                    $item->kd_cust = trim($item->kd_cust);
+                    $item->nm_cust = trim($item->nm_cust);
+
+                    // Format jatuh tempo
+                    $item->jt = !empty($item->jt)
+                        ? Carbon::parse($item->jt)->format('d-m-Y')
+                        : '-';
+
+                    return $item;
+                });
+        }
+
+        // 5. Kelompokkan berdasarkan pasangan kredit dan customer
+        $customerDataByPair = $customerData->groupBy(
+            fn($item) => $item->kd_krd . '|' . $item->kd_cust
+        );
+
+        // 6. Tambahkan nama dan jatuh tempo ke setiap recipient
+        $result = $recipients->map(function ($item) use ($customerDataByPair) {
+
+            $key = trim($item->kd_krd) . '|' . trim($item->kd_cust);
+
+            $customer = $customerDataByPair->get($key, collect())->first();
+
+            // Tambahkan atribut sementara, tidak disimpan ke database
+            $item->setAttribute(
+                'nm_cust',
+                $customer?->nm_cust ?? '-'
+            );
+
+            $item->setAttribute(
+                'jt',
+                $customer?->jt ?? '-'
+            );
+
+            return $item;
+        });
+
+        // 7. Response
         return response()->json([
             'success' => true,
             'data' => [
@@ -597,8 +699,7 @@ class ReminderController extends Controller
                 ],
 
                 'status' => $campaign->status,
-
-                'recipients' => $campaign->recipients,
+                'recipients' => $result,
             ],
         ]);
     }

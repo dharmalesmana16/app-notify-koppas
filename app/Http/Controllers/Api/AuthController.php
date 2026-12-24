@@ -55,4 +55,15 @@ class AuthController extends Controller
             'message' => 'Logout berhasil'
         ]);
     }
+
+    public function me(Request $request)
+{
+    return response()->json([
+        'success' => true,
+        'user' => [
+            'id' => $request->user()->id,
+            'name' => $request->user()->name,
+        ],
+    ]);
+}
 }

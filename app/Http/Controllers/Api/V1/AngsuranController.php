@@ -63,6 +63,14 @@ class AngsuranController extends Controller
             );
         }
 
+        if ($request->filled('nama')) {
+            $query->where(
+                'c.nm_cust',
+                'LIKE',
+                '%' . $request->nama . '%'
+            );
+        }
+
         if ($request->filled('hari') && $request->filled('mode_jatuh_tempo')) {
 
             $hari = (int) $request->input('hari');
