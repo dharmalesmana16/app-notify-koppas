@@ -53,28 +53,31 @@ class ReminderController extends Controller
         // 3. Ambil pasangan kd_krd dan kd_cust dari tr_kredit
         // Membuat subquery untuk mengelompokkan transaksi angsuran
         $angsuran = DB::table('tr_kredit')
-            ->select('kd_krd', 'kd_cust')
+            ->select('kd_krd')
             ->selectRaw('SUM(ang_pokok) AS ang_pokok')
-            ->groupBy('kd_krd', 'kd_cust');
+            ->groupBy('kd_krd');
 
-        // Mengambil data pinjaman dan customer
+        // 4. Ambil data kredit dan pemilik kredit
         $query = DB::table('tm_kredit as k')
             ->joinSub($angsuran, 'tr', function ($join) {
                 $join->on('k.kd_krd', '=', 'tr.kd_krd');
             })
-            ->join('tm_customer as c', 'tr.kd_cust', '=', 'c.kd_cust')
+            ->join('tm_customer as c', 'k.kd_cust', '=', 'c.kd_cust')
             ->where(function ($where) use ($selectedRecipients) {
                 foreach ($selectedRecipients as $item) {
                     $where->orWhere(function ($pair) use ($item) {
                         $pair->where('k.kd_krd', $item['kd_krd'])
-                            ->where('tr.kd_cust', $item['kd_cust']);
+                            ->where('k.kd_cust', $item['kd_cust']);
                     });
                 }
             })
+            // Pastikan kredit masih memiliki sisa pokok
+            ->whereColumn('tr.ang_pokok', '<', 'k.realisasi')
             ->select(
                 'k.kd_krd',
+                'k.kd_cust',
                 'k.jt',
-                'tr.kd_cust',
+                'c.id as customer_id',
                 'c.nm_cust',
                 'c.hp'
             );
@@ -313,9 +316,9 @@ class ReminderController extends Controller
 
         // 5. Subquery transaksi angsuran
         $angsuran = DB::table('tr_kredit')
-            ->select('kd_krd', 'kd_cust')
+            ->select('kd_krd')
             ->selectRaw('SUM(ang_pokok) AS ang_pokok')
-            ->groupBy('kd_krd', 'kd_cust');
+            ->groupBy('kd_krd');
 
         // 6. Ambil data hanya untuk penerima yang eligible
         $data = collect();
@@ -325,23 +328,25 @@ class ReminderController extends Controller
                 ->joinSub($angsuran, 'tr', function ($join) {
                     $join->on('k.kd_krd', '=', 'tr.kd_krd');
                 })
-                ->join('tm_customer as c', 'tr.kd_cust', '=', 'c.kd_cust')
+                ->join('tm_customer as c', 'k.kd_cust', '=', 'c.kd_cust')
                 ->where(function ($where) use ($eligibleRecipients) {
                     foreach ($eligibleRecipients as $item) {
                         $where->orWhere(function ($pair) use ($item) {
                             $pair->where('k.kd_krd', $item['kd_krd'])
-                                ->where('tr.kd_cust', $item['kd_cust']);
+                                ->where('k.kd_cust', $item['kd_cust']);
                         });
                     }
                 })
+                // Hanya kredit yang masih memiliki sisa pokok
+                ->whereColumn('tr.ang_pokok', '<', 'k.realisasi')
                 ->select(
                     'k.kd_krd',
+                    'k.kd_cust',
                     'k.jt',
-                    'tr.kd_cust',
+                    'c.id as customer_id',
                     'c.nm_cust',
                     'c.hp'
                 )
-                ->distinct()
                 ->get()
                 ->map(function ($item) {
                     $item->kd_krd = trim($item->kd_krd);
@@ -368,7 +373,7 @@ class ReminderController extends Controller
             if ($matches->count() === 0) {
                 $errors[] = [
                     ...$item,
-                    'message' => 'Data pinjaman atau customer tidak ditemukan.',
+                    'message' => 'Data kredit tidak ditemukan, sudah lunas, atau customer tidak ditemukan.',
                 ];
                 continue;
             }
@@ -637,13 +642,15 @@ class ReminderController extends Controller
                     'k.kd_krd',
                     'tr.kd_cust',
                     'k.jt',
-                    'c.nm_cust'
+                    'c.nm_cust',
+                    'c.hp as no_hp'
                 )
                 ->get()
                 ->map(function ($item) {
                     $item->kd_krd = trim($item->kd_krd);
                     $item->kd_cust = trim($item->kd_cust);
                     $item->nm_cust = trim($item->nm_cust);
+                    $item->no_hp = trim($item->no_hp ?? '');
 
                     // Format jatuh tempo
                     $item->jt = !empty($item->jt)
@@ -676,6 +683,8 @@ class ReminderController extends Controller
                 'jt',
                 $customer?->jt ?? '-'
             );
+
+            $item->setAttribute('no_hp', $customer?->no_hp ?? '-');
 
             return $item;
         });

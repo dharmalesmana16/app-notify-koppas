@@ -13,6 +13,7 @@ class ReminderMessageService
             . "Tanggal Jatuh Tempo: {$data['jt']}\n\n"
             . "Mohon melakukan pembayaran sesuai "
             . "ketentuan yang berlaku.\n\n"
+            . "Abaikan pesan ini jika sudah melakukan pembayaran.\n\n"
             . "Terima kasih.\n"
             . "Koperasi Konsumen Kumbasari";
     }

@@ -59,7 +59,7 @@ class SendFonnteReminderJob implements ShouldQueue
             }
 
             $recipient->update([
-                'status' => 'processing',
+                'status' => 'sent',
                 'fonnte_id' => $result['fonnte_id'],
                 'fonnte_status' => $result['process'],
                 'fonnte_response' => $result['response'],
@@ -67,7 +67,6 @@ class SendFonnteReminderJob implements ShouldQueue
             ]);
 
             $this->updateCampaign($recipient->campaign_id);
-
         } catch (Throwable $e) {
             $recipient->update([
                 'status' => 'failed',
