@@ -40,7 +40,7 @@ class AngsuranController extends Controller
         k.jt,
         k.kd_cust,
         c.nm_cust AS nama_customer,
-        c.hp AS telp,
+        replace(c.hp, " ", "") AS telp,
         k.realisasi,
         tr.ang_pokok,
         r.tanggal_reminder
