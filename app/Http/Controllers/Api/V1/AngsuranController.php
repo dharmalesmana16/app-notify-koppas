@@ -39,13 +39,14 @@ class AngsuranController extends Controller
         k.t_real,
         k.jt,
         k.kd_cust,
+        (k.realisasi - tr.ang_pokok) AS sisa_pinjaman,
         c.nm_cust AS nama_customer,
         replace(c.hp, " ", "") AS telp,
         k.realisasi,
         tr.ang_pokok,
         r.tanggal_reminder
     ')
-            ->whereColumn('tr.ang_pokok', '!=', 'k.realisasi');
+            ->whereColumn('tr.ang_pokok', '<', 'k.realisasi');
 
         if ($request->filled('kd_krd')) {
             $query->where(
