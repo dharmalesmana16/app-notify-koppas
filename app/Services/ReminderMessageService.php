@@ -15,6 +15,6 @@ class ReminderMessageService
             . "ketentuan yang berlaku.\n\n"
             . "Abaikan pesan ini jika sudah melakukan pembayaran.\n\n"
             . "Terima kasih.\n"
-            . "Koperasi Konsumen Kumbasari";
+            . "Koperasi Konsumen Kumbasari Badung";
     }
 }
